@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madinah Route Planner | Creed to Commerce™</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light;--ink:#12342f;--muted:#46615a;--green:#12604d;--blue:#245bac;--line:#d9e5df;--paper:#f4f7f2}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}a{color:var(--green)}button,input,select{font:inherit}button,input,select{border:1px solid #a5bcb2;border-radius:9px;padding:.58rem .72rem}button{cursor:pointer;background:white;color:var(--ink);font-weight:680}button:hover{background:#e7f3ed}button:disabled{cursor:default;opacity:.55}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#0b493a}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #cf8a20;outline-offset:3px}header{background:linear-gradient(90deg,#082e27 9%,#0a3429e8 45%,#0a342935),url('https://upload.wikimedia.org/wikipedia/commons/3/34/Al-Masjid_Al-Nabawi_umbrella.jpg') center 54%/cover;color:white}.hero{max-width:1240px;margin:auto;padding:1.1rem 2rem 3.6rem}.hero p{margin:.45rem 0}.hero h1{font:clamp(2.6rem,6vw,5rem)/1.02 Georgia,serif;margin:2.2rem 0 .7rem;letter-spacing:-.04em}.arabic{font-size:1.24rem;color:#ffde95}.brand{font-weight:750}.wrap{max-width:1240px;margin:auto;padding:1.5rem 2rem 3rem}.layout{display:grid;grid-template-columns:minmax(280px,31fr) minmax(0,69fr);gap:1.2rem;align-items:start}.panel,.mode,.scenic{background:white;border:1px solid var(--line);border-radius:16px;padding:1rem}.mode{border-top:5px solid var(--green);min-width:0}.drive{border-top-color:var(--blue)}h2,h3{margin:.1rem 0 .55rem;line-height:1.2}.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.pair,.modes,.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.notes{grid-template-columns:repeat(3,minmax(0,1fr))}label{display:block;font-size:.88rem;font-weight:650;margin:.45rem 0}input,select{display:block;width:100%;background:white;color:var(--ink)}fieldset{margin:0 0 .75rem;border:1px solid var(--line);border-radius:10px;padding:.55rem .65rem}legend{font-weight:750}.maps{height:255px;background:#e9f2ed;border-radius:10px;z-index:0;overflow:hidden}.map-note,.fine,small{color:var(--muted);font-size:.85rem}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.6rem 0}.metric{background:#edf6ef;border-radius:8px;padding:.45rem .5rem}.drive .metric{background:#eef3fd}.metric b{display:block;font-size:1.13rem}.toolbar{margin:.65rem 0}.scenic{margin-top:1rem;background:#fff9ec}.notes article{background:#fffdf7;border:1px solid #eed9a9;padding:.75rem;border-radius:9px}.notes p{margin:.35rem 0}.status{min-height:1.6em;font-weight:650}.manual[hidden],[hidden]{display:none!important}details{margin:.65rem 0}summary{cursor:pointer;font-weight:700}.print-only{display:none}footer{margin-top:1rem}.marker{background:white;border:2px solid #174a40;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#12342f}.marker.end{border-color:#b77c16}.gps{margin-top:1rem}output{display:block}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}@media(max-width:580px){.wrap,.hero{padding-left:.8rem;padding-right:.8rem}.modes,.notes{grid-template-columns:1fr}.maps{height:225px}}
+@media print{@page{margin:13mm}body{background:white;font-size:10pt}.screen-only,header,.maps,footer,.map-note{display:none!important}.print-only{display:block}.wrap{padding:0}.layout{display:block}.mode,.notes article{break-inside:avoid}.mode{border:1px solid #9bada6}.modes{grid-template-columns:1fr 1fr}.notes{grid-template-columns:repeat(3,1fr)}.scenic{background:white}.print-map{display:block;width:100%;height:auto;background:#f4f7f2}.metric{border:1px solid #d5dfd9}.gps{display:none}}
+</style>
+</head>
+<body>
+<header><div class="hero"><p class="arabic" lang="ar" dir="rtl" style="text-align:left">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><p class="brand">Creed to Commerce™</p><h1>Madinah Route Planner</h1><p>Compare walking and driving routes to Al-Masjid an-Nabawi and across Madinah.</p></div></header>
+<main class="wrap">
+<div class="print-only"><div class="brand">Creed to Commerce™</div><h1>Madinah Journey Report</h1><p id="printSummary"></p></div>
+<div class="layout">
+<aside class="panel screen-only">
+<h2>Plan your journey</h2>
+<p class="fine">Choose a landmark, enter coordinates, or place a pin on either map.</p>
+<form id="planner">
+<fieldset><legend>Start</legend>
+<label>Starting point<select id="startPreset"><option value="">Custom location</option><option value="quba">Quba Mosque</option><option value="ghamama">Al-Ghamama Mosque</option><option value="nabawi">Al-Masjid an-Nabawi</option></select></label>
+<label>Start label<input id="startName" maxlength="75" placeholder="Hotel, home or landmark"></label>
+<div class="pair"><label>Latitude<input id="startLat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="startLon" type="number" step="any" min="-180" max="180" required></label></div>
+<div class="row"><button type="button" data-pin="start">Pin start</button><button type="button" id="useGps">Use my location</button></div>
+</fieldset>
+<fieldset><legend>Destination</legend>
+<label>Destination<select id="endPreset"><option value="">Custom location</option><option value="nabawi" selected>Al-Masjid an-Nabawi</option><option value="quba">Quba Mosque</option><option value="ghamama">Al-Ghamama Mosque</option></select></label>
+<label>Destination label<input id="endName" maxlength="75"></label>
+<div class="pair"><label>Latitude<input id="endLat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="endLon" type="number" step="any" min="-180" max="180" required></label></div>
+<button type="button" data-pin="end">Pin destination</button>
+<p class="fine">For driving, choose a legal drop-off or parking entrance near the mosque.</p>
+</fieldset>
+<details open><summary>Travel assumptions</summary>
+<div class="pair"><label>Body weight (kg)<input id="weight" type="number" min="30" max="350" step="any" value="75" required></label><label>Walking speed (km/h)<input id="pace" type="number" min="1" max="8" step="any" value="4.8" required></label><label>Fuel economy (L/100 km)<input id="fuel" type="number" min="0" max="100" step="any" value="8" required></label><label>Extra driving time (min)<input id="delay" type="number" min="0" max="300" step="any" value="0" required></label></div>
+<label>Walking effort for calories<select id="met"><option value="2.8">Easy · 2.8 MET</option><option value="3.8" selected>Moderate · 3.8 MET</option><option value="4.8">Brisk · 4.8 MET</option><option value="5.5">Very brisk · 5.5 MET</option></select></label>
+<p class="fine">Use an appropriate outdoor pace for the conditions. Set fuel economy to your vehicle’s observed rate with air conditioning if available.</p>
+</details>
+<details><summary>Enter measured values manually</summary>
+<label>Distance and time source<select id="source"><option value="online">Online routes</option><option value="manual">Manual measurements</option></select></label>
+<div id="manualFields" hidden class="pair">
+<label>Walking distance (km)<input id="manualWalk" type="number" min="0" max="500" step="any" disabled></label>
+<label>Driving distance (km)<input id="manualCar" type="number" min="0" max="500" step="any" disabled></label>
+<label>Driving time (min)<input id="manualTime" type="number" min="0" max="1440" step="any" disabled></label>
+</div>
+</details>
+<div class="row"><button class="primary" id="calculate">Compare routes</button><button type="button" id="example">Load sample</button><button type="button" id="clear">Clear / remove sample</button></div>
+</form>
+</aside>
+<section aria-label="Route comparison">
+<div class="screen-only"><div class="row toolbar"><h2 style="margin:0">Route comparison</h2><button type="button" id="pdf" disabled>Print / Save PDF</button><a id="externalRoute" hidden target="_blank" rel="noopener">Open in OpenStreetMap</a></div><p class="status" id="status" role="status" aria-live="polite">Set a starting point to begin.</p></div>
+<div class="modes">
+<article class="mode"><h3>Walking</h3><div class="metrics" id="walkStats"></div><div class="maps" id="walkMap" aria-label="Walking map" tabindex="0"></div><p class="map-note" id="walkNote"></p><div class="print-only" id="walkPrint"></div></article>
+<article class="mode drive"><h3>Driving</h3><div class="metrics" id="carStats"></div><div class="maps" id="carMap" aria-label="Driving map" tabindex="0"></div><p class="map-note" id="carNote"></p><div class="print-only" id="carPrint"></div></article>
+</div>
+<p class="fine screen-only">Times are estimates. Driving uses mapped road speeds plus your added time. Check current access, closures, weather and traffic before leaving.</p>
+<section class="panel gps screen-only"><h3>Record an actual trip</h3>
+<p class="fine">Keep this page open and allow location access. GPS distance is approximate and stays in this tab. This recorder is separate from your planned route.</p>
+<div class="row"><label>Trip mode<select id="trackMode"><option value="walk">Walking</option><option value="car">Driving</option></select></label><button id="trackStart">Start GPS recording</button><button id="trackStop" disabled>Stop</button><button id="trackClear">Clear recording</button></div>
+<output id="trackResult" aria-live="polite">No trip recorded.</output>
+</section>
+<section class="scenic"><h2>On the way to Al-Masjid an-Nabawi</h2>
+<div class="notes"><article><h3>Quba Avenue</h3><p>Walk north from Quba Mosque along the pedestrian avenue. Shops and services line the way as you approach the central district.</p></article><article><h3>Al-Ghamama Mosque</h3><p>Southwest of the Prophet’s Mosque, look for the historic stone walls and cluster of domes near the approach to the piazza.</p></article><article><h3>The Prophet’s Mosque</h3><p>Minarets and the Green Dome mark the skyline. At the courtyard, large retractable umbrellas frame the open plaza.</p></article></div>
+<p class="fine">Landmarks describe the Quba approach. Your chosen route may pass different sights. <a href="https://haj.gov.sa/-/media/Project/HAJJ/PDF-and-FILES/umrah-hero-guide/EN-Umrah-Guide.pdf#page=75">Saudi Umrah guide</a></p></section>
+</section>
+</div>
+<footer class="fine"><p>Route requests send the selected endpoints to <a href="https://routing.openstreetmap.de/about.html">FOSSGIS routing</a>. Public routing is for light evaluation use. For a high-traffic or commercial release, configure a routing service appropriate for your deployment. <a href="https://www.openstreetmap.org/edit#map=14/24.465/39.61">Fix the map</a>.</p><p>Calories are gross estimates using MET × 3.5 × kg ÷ 200 × minutes, with 2.0 MET for driving. Extra driving time affects arrival time only. Fuel uses distance × L/100 km ÷ 100. Walking fuel is zero. <a href="https://pacompendium.com/">Adult Compendium of Physical Activities</a>.</p><p>Courtyard photo by بلال الدويك, <a href="https://commons.wikimedia.org/wiki/File:Al-Masjid_Al-Nabawi_umbrella.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const places = {
+  nabawi: ['Al-Masjid an-Nabawi', 24.4672, 39.6112],
+  quba: ['Quba Mosque', 24.4392, 39.6173],
+  ghamama: ['Al-Ghamama Mosque', 24.4648, 39.6076]
+};
+const modes = { walk: {profile:'foot', color:'#12604d'}, car: {profile:'car', color:'#245bac'} };
+const form = $('planner');
+const maps = {};
+let pinMode = '', revision = 0, routes = {}, isSample = false, nextRequest = 0, busy = false, updated = '';
+let gpsRequest = 0;
+// Use an approved OSRM deployment with separate /routed-foot and /routed-car instances.
+const routingBase = 'https://routing.openstreetmap.de';
+const cache = new Map();
+const track = { watch:null, timer:null, started:0, seconds:0, km:0, points:[], mode:'walk', message:'' };
+const rendezvous = [24.457,39.61];
+
+function point(which) {
+  const lat = $(which+'Lat').valueAsNumber;
+  const lon = $(which+'Lon').valueAsNumber;
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat,lon] : null;
+}
+function setPoint(which, [lat,lon], name, preset = '') {
+  $(which+'Lat').value = lat.toFixed(6);
+  $(which+'Lon').value = lon.toFixed(6);
+  $(which+'Name').value = name;
+  $(which+'Preset').value = preset;
+}
+function preset(which, key) {
+  if (!key) return;
+  const [name,lat,lon] = places[key];
+  setPoint(which,[lat,lon],name,key);
+}
+function invalidate(message, preserveSample = false) {
+  revision++;
+  routes = {};
+  if (!preserveSample) isSample = false;
+  $('status').textContent = message;
+  render();
+}
+function updateSource() {
+  const manual = $('source').value === 'manual';
+  $('manualFields').hidden = !manual;
+  for (const id of ['manualWalk','manualCar','manualTime']) {
+    $(id).disabled = !manual;
+    $(id).required = manual;
+  }
+}
+function selectedPoint(which) {
+  return $(which+'Name').value.trim() || (which === 'start' ? 'Starting pin' : 'Destination pin');
+}
+function formatNumber(n, digits = 1) {
+  return n.toLocaleString('en',{maximumFractionDigits:digits});
+}
+function duration(minutes) {
+  const rounded = Math.round(minutes);
+  if (minutes > 0 && rounded === 0) return '<1 min';
+  return rounded < 60 ? rounded+' min' : Math.floor(rounded/60)+' hr '+rounded%60+' min';
+}
+function metrics(mode, route) {
+  const walk = mode === 'walk';
+  const moving = route ? walk ? route.km / $('pace').valueAsNumber * 60 : route.minutes : null;
+  const time = route ? moving + (walk ? 0 : $('delay').valueAsNumber) : null;
+  const calories = route ? (walk ? Number($('met').value) : 2) * 3.5 * $('weight').valueAsNumber / 200 * moving : null;
+  const fuel = route ? walk ? 0 : route.km * $('fuel').valueAsNumber / 100 : null;
+  return [
+    ['Distance', route && formatNumber(route.km,2)+' km'],
+    ['Estimated time', route && duration(time)],
+    [walk ? 'Walking calories' : 'Driver calories', route && formatNumber(calories,0)+' kcal'],
+    ['Fuel consumed', route && formatNumber(fuel,2)+' L']
+  ];
+}
+function metricCards(id, values) {
+  $(id).replaceChildren(...values.map(([label,value]) => {
+    const box = document.createElement('div');
+    box.className = 'metric';
+    const strong = document.createElement('b');
+    strong.textContent = value || '—';
+    box.append(label,strong);
+    return box;
+  }));
+}
+function mapMarker(p, text, endpoint) {
+  return L.marker(p,{icon:L.divIcon({html:text,className:'marker'+(endpoint ? ' end' : ''),iconSize:[26,26]})});
+}
+function drawMaps(fit=false) {
+  for (const [mode, view] of Object.entries(maps)) {
+    const route = routes[mode];
+    const start = point('start');
+    const end = point('end');
+    const actual = track.mode === mode ? track.points : [];
+    view.layer.clearLayers();
+    if (start) mapMarker(start,'A',false).addTo(view.layer);
+    if (end) mapMarker(end,'B',true).addTo(view.layer);
+    if (route?.coords?.length) L.polyline(route.coords,{color:modes[mode].color,weight:6,opacity:.85}).addTo(view.layer);
+    if (actual.length > 1) L.polyline(actual,{color:'#bd5419',weight:5,dashArray:'7 6'}).addTo(view.layer);
+    const points = [...(route?.coords || []),...(start?[start]:[]),...(end?[end]:[]),...actual];
+    if (fit && points.length) view.map.fitBounds(points,{padding:[26,26],maxZoom:17});
+  }
+}
+function makePrintMap(mode, route) {
+  const holder = $(mode+'Print');
+  holder.replaceChildren();
+  if (!route?.coords?.length) {
+    holder.textContent = route ? 'Manual values · route shape unavailable.' : 'Route unavailable.';
+    return;
+  }
+  const start = point('start');
+  const end = point('end');
+  const all = [...route.coords,start,end];
+  let west=Infinity,east=-Infinity,south=Infinity,north=-Infinity;
+  for (const [lat,lon] of all) {
+    west=Math.min(west,lon); east=Math.max(east,lon);
+    south=Math.min(south,lat); north=Math.max(north,lat);
+  }
+  const cos = Math.max(.01,Math.cos((north+south)/2*Math.PI/180));
+  const scale = Math.min(280/Math.max((east-west)*cos,.00001),125/Math.max(north-south,.00001));
+  const xy = ([lat,lon]) => [160+(lon-(west+east)/2)*cos*scale,85+((north+south)/2-lat)*scale];
+  const node = (name, attrs) => {
+    const element=document.createElementNS('http://www.w3.org/2000/svg',name);
+    for (const [key,value] of Object.entries(attrs)) element.setAttribute(key,value);
+    return element;
+  };
+  const diagram=node('svg',{viewBox:'0 0 320 170',class:'print-map',role:'img','aria-label':'Route outline from A to B'});
+  diagram.append(node('polyline',{points:route.coords.map(p=>xy(p).map(n=>n.toFixed(1)).join(',')).join(' '),fill:'none',stroke:modes[mode].color,'stroke-width':4,'stroke-linejoin':'round'}));
+  for (const [p,letter] of [[start,'A'],[end,'B']]) {
+    const [x,y]=xy(p);
+    diagram.append(node('circle',{cx:x,cy:y,r:9,fill:'#fff',stroke:'#12342f','stroke-width':2}));
+    const label=node('text',{x,y:y+4,'text-anchor':'middle','font-size':10,fill:'#12342f'});
+    label.textContent=letter;
+    diagram.append(label);
+  }
+  holder.append(diagram,'A = start · B = destination · OpenStreetMap / FOSSGIS');
+}
+function render(fit=false) {
+  for (const mode of Object.keys(modes)) {
+    const route = routes[mode];
+    metricCards(mode+'Stats',metrics(mode,route));
+    $(mode+'Note').textContent = route?.coords
+      ? 'A = start · B = destination · '+(mode==='car'?'Blue driving route.':'Green walking route.')
+        +(route.snap > 60 ? ' The route starts or ends on a mapped link about '+Math.round(route.snap)+' m from the farther pin.' : '')
+      : route ? 'Manual values. Map shows the selected endpoints.' : 'No route calculated yet.';
+    makePrintMap(mode,route);
+  }
+  drawMaps(fit);
+  $('pdf').disabled = !Object.keys(routes).length;
+  const start = point('start'), end = point('end');
+  $('externalRoute').hidden = !(start && end);
+  if (start && end) {
+    const engine = 'fossgis_osrm_foot';
+    $('externalRoute').href = 'https://www.openstreetmap.org/directions?engine='+engine+'&route='+encodeURIComponent(start.join(',')+';'+end.join(','));
+  }
+}
+if (window.L) {
+  for (const mode of Object.keys(modes)) {
+    const map=L.map(mode+'Map',{scrollWheelZoom:false}).setView(rendezvous,14);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+    maps[mode]={map,layer:L.layerGroup().addTo(map)};
+    map.on('click',({latlng})=>{
+      if (!pinMode) return;
+      gpsRequest++;
+      const which=pinMode;
+      setPoint(which,[latlng.lat,latlng.lng],which==='start'?'Pinned start':'Pinned destination');
+      setPinMode('');
+      invalidate('Pin set. Compare routes to update the results.',false);
+    });
+  }
+} else {
+  for (const mode of Object.keys(modes)) $(mode+'Map').textContent='Map unavailable. You can still enter coordinates.';
+}
+
+function setPinMode(mode) {
+  pinMode=mode;
+  for (const button of document.querySelectorAll('[data-pin]')) button.setAttribute('aria-pressed',String(button.dataset.pin===mode));
+  for (const view of Object.values(maps)) view.map.getContainer().style.cursor=mode?'crosshair':'';
+}
+for (const button of document.querySelectorAll('[data-pin]')) {
+  button.disabled=!window.L;
+  button.addEventListener('click',()=>{
+    setPinMode(pinMode===button.dataset.pin?'':button.dataset.pin);
+    $('status').textContent=pinMode ? 'Tap either map to place the '+(pinMode==='start'?'starting pin.':'destination pin.') : 'Map pin mode cancelled.';
+    if (pinMode && matchMedia('(max-width: 900px)').matches) $('walkMap').scrollIntoView({block:'center'});
+  });
+}
+form.addEventListener('input',event=>{
+  const id=event.target.id;
+  if (id.endsWith('Preset')) {
+    preset(id.startsWith('start')?'start':'end',event.target.value);
+  } else if (/^(start|end)(Lat|Lon)$/.test(id)) {
+    const which=id.startsWith('start')?'start':'end';
+    if ($(which+'Preset').value) $(which+'Name').value='';
+    $(which+'Preset').value='';
+  }
+  gpsRequest++;
+  updateSource();
+  invalidate('Inputs updated. Compare routes to refresh the results.',true);
+});
+$('useGps').addEventListener('click',()=>{
+  if (!navigator.geolocation) { $('status').textContent='Location is unavailable. Try a map pin or coordinates.'; return; }
+  const request=++gpsRequest;
+  $('status').textContent='Finding your current location…';
+  navigator.geolocation.getCurrentPosition(({coords})=>{
+    if (request!==gpsRequest) return;
+    setPoint('start',[coords.latitude,coords.longitude],'Current location');
+    setPinMode('');
+    invalidate('Current location set. Compare routes when ready.');
+    drawMaps(true);
+  },()=>{
+    if (request===gpsRequest) $('status').textContent='Location could not be read. Allow location access over HTTPS or place a pin.';
+  },{timeout:15000,enableHighAccuracy:true});
+});
+function resetPlanner() {
+  gpsRequest++;
+  form.reset();
+  preset('end','nabawi');
+  setPinMode('');
+  updateSource();
+}
+$('example').addEventListener('click',()=>{
+  resetPlanner();
+  preset('start','quba');
+  isSample=true;
+  invalidate('Sample loaded. Select Compare routes to fetch the Quba journey.',true);
+  drawMaps(true);
+});
+$('clear').addEventListener('click',()=>{
+  resetPlanner();
+  cache.clear();
+  for (const view of Object.values(maps)) view.map.setView(rendezvous,14);
+  invalidate('Trip inputs and results cleared. Al-Masjid an-Nabawi is the default destination.');
+});
+
+async function fetchRoute(mode, start, end, requestRevision) {
+  const coords=[start,end].map(([lat,lon])=>lon.toFixed(6)+','+lat.toFixed(6)).join(';');
+  const profile=modes[mode].profile;
+  const key=profile+coords;
+  if (cache.has(key)) return cache.get(key);
+  await new Promise(resolve=>setTimeout(resolve,Math.max(0,nextRequest-Date.now())));
+  if (requestRevision!==revision) throw Error('Inputs changed');
+  nextRequest=Date.now()+1100;
+  const url=routingBase+'/routed-'+profile+'/route/v1/driving/'+coords+'?overview=full&geometries=geojson&radiuses=350;350';
+  const response=await fetch(url,{signal:AbortSignal.timeout(16000)});
+  if (!response.ok) throw Error('Routing unavailable');
+  const data=await response.json();
+  const first=data.routes?.[0];
+  if (data.code!=='Ok' || !first?.geometry?.coordinates?.length || !Number.isFinite(first.distance) || !Number.isFinite(first.duration)) throw Error('No route');
+  const route={km:first.distance/1000,minutes:first.duration/60,coords:first.geometry.coordinates.map(([lon,lat])=>[lat,lon]),snap:Math.max(0,...(data.waypoints||[]).map(item=>item.distance||0))};
+  if (requestRevision===revision) {
+    if (cache.size>=24) cache.delete(cache.keys().next().value);
+    cache.set(key,route);
+  }
+  return route;
+}
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if (busy) return;
+  const start=point('start'),end=point('end');
+  if (!start || !end) return;
+  if (start.every((n,i)=>n===end[i])) { $('status').textContent='Choose two different locations.'; return; }
+  setPinMode('');
+  routes={};
+  const requestRevision=++revision;
+  if ($('source').value==='manual') {
+    routes={walk:{km:$('manualWalk').valueAsNumber},car:{km:$('manualCar').valueAsNumber,minutes:$('manualTime').valueAsNumber}};
+    $('status').textContent='Manual trip estimates ready.';
+  } else {
+    busy=true;
+    $('calculate').disabled=true;
+    $('status').textContent='Calculating walking and driving routes…';
+    render();
+    const results={};
+    try {
+      for (const mode of Object.keys(modes)) {
+        if (requestRevision!==revision) break;
+        try { results[mode]=await fetchRoute(mode,start,end,requestRevision); } catch { /* Display available modes below. */ }
+      }
+    } finally {
+      busy=false;
+      $('calculate').disabled=false;
+    }
+    if (requestRevision!==revision) return;
+    routes=results;
+    const count=Object.keys(routes).length;
+    $('status').textContent=count===2?'Both routes are ready.':count===1?'One route is unavailable. Try moving the pins closer to a road or path, or use manual measurements.':'Online routes are unavailable. Try nearer pins, retry later, or use manual measurements.';
+  }
+  if (isSample && Object.keys(routes).length) $('status').textContent+=' Sample trip.';
+  updated=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'}).format(new Date());
+  render(true);
+});
+$('pdf').addEventListener('click',()=>{
+  if (!Object.keys(routes).length) return;
+  $('printSummary').textContent=(isSample?'Sample trip · ':'')+selectedPoint('start')+' → '+selectedPoint('end')+' · '+updated+' (Madinah time) · '+($('source').value==='manual'?'Manual measurements':'Mapped routes')+
+    '. Assumptions: '+$('weight').value+' kg, '+$('pace').value+' km/h, '+$('met').value+' walking MET, '+$('fuel').value+' L/100 km, '+$('delay').value+' min additional driving time. Calories are gross estimates. Driving time excludes live traffic.';
+  window.print();
+});
+
+function haversine(a,b) {
+  const rad=Math.PI/180;
+  const h=Math.sin((b[0]-a[0])*rad/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin((b[1]-a[1])*rad/2)**2;
+  return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
+}
+function renderTrack() {
+  const active=track.watch!==null;
+  $('trackStart').disabled=active;
+  $('trackStop').disabled=!active;
+  $('trackMode').disabled=active;
+  const seconds=active?(Date.now()-track.started)/1000:track.seconds;
+  const clock=Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+  $('trackResult').textContent=track.started
+    ? (track.mode==='walk'?'Walking':'Driving')+' · '+formatNumber(track.km,2)+' km · '+clock+' elapsed · '+track.message
+    : track.message || 'No trip recorded.';
+}
+function stopTrack() {
+  if (track.watch===null) return;
+  navigator.geolocation.clearWatch(track.watch);
+  track.watch=null;
+  clearInterval(track.timer);
+  track.seconds=(Date.now()-track.started)/1000;
+  track.message='Recording stopped.';
+  renderTrack();
+}
+$('trackStart').addEventListener('click',()=>{
+  if (!navigator.geolocation) { track.message='GPS unavailable. Open the deployed site over HTTPS.'; renderTrack(); return; }
+  Object.assign(track,{started:Date.now(),seconds:0,km:0,points:[],mode:$('trackMode').value,message:'Waiting for a GPS fix…'});
+  let lastTimestamp=0;
+  track.watch=navigator.geolocation.watchPosition(({coords,timestamp})=>{
+    if (track.watch===null || timestamp<=lastTimestamp) return;
+    if (coords.accuracy>40) { track.message='Waiting for improved GPS accuracy…'; renderTrack(); return; }
+    const p=[coords.latitude,coords.longitude];
+    const last=track.points.at(-1);
+    if (last) {
+      const delta=haversine(last,p);
+      if (delta < (track.mode==='walk'?.012:.020)) return;
+      const elapsed=(timestamp-lastTimestamp)/3600000;
+      if (delta/elapsed > (track.mode==='walk'?14:180)) return;
+      track.km+=delta;
+    }
+    track.points.push(p);
+    lastTimestamp=timestamp;
+    track.message='Recording · orange line on the map.';
+    renderTrack();
+    drawMaps(track.points.length===1);
+  },error=>{
+    if (error.code===1) stopTrack();
+    track.message=error.code===1?'Location access denied. Allow access and restart.':'GPS fix unavailable. Waiting for location…';
+    renderTrack();
+  },{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+  track.timer=setInterval(renderTrack,1000);
+  renderTrack();
+  drawMaps();
+});
+$('trackStop').addEventListener('click',stopTrack);
+$('trackClear').addEventListener('click',()=>{
+  stopTrack();
+  Object.assign(track,{started:0,seconds:0,km:0,points:[],message:''});
+  renderTrack();
+  drawMaps();
+});
+window.addEventListener('pagehide',stopTrack);
+resetPlanner();
+render(true);
+</script>
+</body>
+</html>
